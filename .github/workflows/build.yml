@@ -1,0 +1,26 @@
+name: Build Liquid Glass Dylib
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: theos/theos:latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile dylib
+        run: |
+          make package FINALPACKAGE=1
+          mkdir -p output
+          cp .theos/obj/debug/DiscordLiquidGlass.dylib output/ || cp .theos/obj/DiscordLiquidGlass.dylib output/
+
+      - name: Upload compiled dylib
+        uses: actions/upload-artifact@v4
+        with:
+          name: DiscordLiquidGlass-dylib
+          path: output/DiscordLiquidGlass.dylib
