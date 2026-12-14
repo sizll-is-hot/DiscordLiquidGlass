@@ -1,0 +1,29 @@
+name: Build Liquid Glass Dylib
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Theos
+        run: |
+          bash -c "$(curl -fsSL https://githubusercontent.com)"
+          echo "THEOS=$HOME/theos" >> $GITHUB_ENV
+
+      - name: Compile dylib
+        run: |
+          make package FINALPACKAGE=1
+          mkdir -p output
+          find .theos -name "DiscordLiquidGlass.dylib" -exec cp {} output/ \;
+
+      - name: Upload compiled dylib
+        uses: actions/upload-artifact@v4
+        with:
+          name: DiscordLiquidGlass-dylib
+          path: output/DiscordLiquidGlass.dylib
