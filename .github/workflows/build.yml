@@ -11,9 +11,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Theos
+      - name: Setup Theos & SDK
         run: |
-          bash -c "$(curl -fsSL https://githubusercontent.com)"
+          GIT_TERMINAL_PROMPT=0 git clone --recursive https://github.com $HOME/theos
+          mkdir -p $HOME/theos/sdks
+          curl -L https://github.com -o sdks.zip
+          unzip -q sdks.zip -d $HOME/theos/sdks
+          mv $HOME/theos/sdks/sdks-master/*.sdk $HOME/theos/sdks/
           echo "THEOS=$HOME/theos" >> $GITHUB_ENV
 
       - name: Compile dylib
